@@ -112,7 +112,7 @@ call_to() {
   # perl's alarm survives exec, so the signal ends claude itself (macOS has no timeout(1)).
   if (cd "${CALL_DIR:-$ROOT}" && perl -e 'alarm shift @ARGV; exec @ARGV or die "cannot exec $ARGV[0]: $!\n"' "$TIMEOUT" claude -p "$prompt" --plugin-dir "$ROOT" --output-format json \
         --model "$SESSION_MODEL" --setting-sources project --strict-mcp-config \
-        --max-budget-usd "$BUDGET" --allowedTools "$@") > "$outfile.tmp"; then
+        --max-budget-usd "$BUDGET" --allowedTools "$@" < /dev/null) > "$outfile.tmp"; then
     mv "$outfile.tmp" "$outfile"
   else
     local status=$?

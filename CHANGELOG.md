@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- The drift harness gives each `claude` call empty stdin instead of the stdin of `run.sh` (#77).
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
