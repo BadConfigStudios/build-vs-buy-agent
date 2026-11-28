@@ -23,6 +23,7 @@ FAKE_CLAUDE = """#!/usr/bin/env bash
   echo "PHYS=$(pwd -P)"
   if [ -f README.md ]; then echo README=yes; else echo README=no; fi
 } >> "$FAKE_LOG"
+if [ -n "${FAKE_READ_STDIN-}" ]; then echo "STDIN=[$(cat)]" >> "$FAKE_LOG"; fi
 if [ -n "${FAKE_SLEEP-}" ]; then exec sleep 5; fi
 if [ -n "${FAKE_WRITE_THEN_SLEEP-}" ]; then
   mkdir -p docs/analysis/bvb-x && : > docs/analysis/bvb-x/locked-context.md
@@ -108,6 +109,15 @@ class RunSh(unittest.TestCase):
         for line in lines:
             if line.startswith("ENV_SUBAGENT_MODEL"):
                 self.assertTrue(line.startswith("ENV_SUBAGENT_MODEL=unset FORCE=unset"), line)
+
+    def test_every_call_gets_empty_stdin(self):
+        env = dict(self.env, FAKE_READ_STDIN="1")
+        for extra in ([], ["--topology", "centralized"], ["--mode", "context"]):
+            proc = subprocess.run(["bash", str(RUN_SH), "--out", str(self.out), "--runs", "1", *extra],
+                                  input="caller stdin", capture_output=True, text=True, env=env)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+        seen = [l for l in self.calls() if l.startswith("STDIN=")]
+        self.assertEqual(seen, ["STDIN=[]"] * (self.n_reports() + 2))
 
     def test_context_mode_collects_locked_context_per_arm(self):
         for arm in ("with-docs", "no-docs"):
