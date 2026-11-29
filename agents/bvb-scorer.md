@@ -58,13 +58,13 @@ The block has an `options` list with one entry per report, in the order given. F
       "factors": {
         "fit": {"base": 4, "modifiers": [], "why": "4: both now-must-haves met, one needs a small configuration workaround", "evidence": "https://example.com/docs (retrieved 2026-11-25)", "status": "verified"},
         "unused_baggage": {"base": 2, "modifiers": [], "why": "2: 12 of 30 features used (40%)", "evidence": "https://example.com/features (retrieved 2026-11-25)", "status": "unverified"},
-        "install": {"base": 4, "modifiers": [], "why": "4: up to 2 days to set up", "evidence": "estimate: report section 5", "status": "unverified"},
+        "install": {"base": 4, "modifiers": [], "why": "4: 4 hours of hands-on setup, within up to 2 days", "evidence": "estimate: report section 5", "status": "unverified"},
         "integration": {"base": 3, "modifiers": [], "why": "3: code in one existing service", "evidence": "estimate: report section 6", "status": "unverified"},
         "maintenance": {"base": 5, "modifiers": [{"label": "ownership risk", "delta": 1}], "why": "5: vendor-run, up to 1 hour a month; plus 1: vendor shares the load and released within a year", "evidence": "estimate: report section 7", "status": "unverified"},
         "dependencies": {"base": 4, "modifiers": [], "why": "4: one new external product", "evidence": "https://example.com/docs (retrieved 2026-11-25)", "status": "verified"},
         "lock_in": {"base": 4, "modifiers": [], "why": "4: switch estimate of up to 2 days; data export documented", "evidence": "https://example.com/export (retrieved 2026-11-25)", "status": "verified"},
         "cost": {"base": 5, "modifiers": [{"label": "stage pre-revenue", "delta": -1}], "why": "5, minus 1 for stage: 0 dollars on the free tier at the stated volume", "evidence": "https://example.com/pricing (retrieved 2026-11-25)", "status": "verified"},
-        "time_to_value": {"base": 5, "modifiers": [], "why": "5: working with up to 1 day of hands-on time", "evidence": "estimate: report section 5", "status": "unverified"},
+        "time_to_value": {"base": 5, "modifiers": [], "why": "5: working after 6 hours of hands-on time in total, within up to 1 day", "evidence": "estimate: report section 5", "status": "unverified"},
         "security": {"base": 5, "modifiers": [{"label": "touches secrets", "delta": -1}, {"label": "staleness", "delta": 1}], "why": "5, minus 1: holds an API key; plus 1: released within six months", "evidence": "https://example.com/security (retrieved 2026-11-25)", "status": "verified"}
       }
     }

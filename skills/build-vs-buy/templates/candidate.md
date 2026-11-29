@@ -8,7 +8,7 @@
 
 ## Scoring
 
-Every row names the matrix condition that produced the base score and the facts that satisfy it, so a reader can check and refute it. Security shows its pre-clamp value in Final.
+Every row names the matrix condition that produced the base score and the facts that satisfy it, so a reader can check and refute it. Security shows its pre-clamp value in Final. When every must-have now can be done, Fit's Final is at least 2, so it can be higher than base plus modifiers.
 
 | Factor | Base | Modifiers | Final | Why (matrix condition met) | Evidence (source, retrieved) | Status |
 |---|---|---|---|---|---|---|

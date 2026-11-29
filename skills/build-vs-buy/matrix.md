@@ -41,7 +41,7 @@ An option that fails any gate is out, regardless of score.
 
 ## Step 2: Score each factor from 1 to 5
 
-Higher is always better for the owner (easier, cheaper, safer, lighter). Scores are clamped to the range 1 to 5 after modifiers, except Security, which can reach zero or below to trigger the veto.
+Higher is always better for the owner (easier, cheaper, safer, lighter). Scores are clamped to the range 1 to 5 after modifiers, except Security, which can reach zero or below to trigger the veto. Fit also has a floor on its final score (see Fit).
 
 ### Fit
 - 5: every must-have is met out of the box.
@@ -182,7 +182,7 @@ Write down, in the analysis record (the agent writes it as final.md plus one fil
 
 - The must-have list (now, deferred, nice-to-have), the declared environment, business stage, and expected growth, each option's scores with the evidence behind them, and the ordering and flags.
 - The conditions that would make the owner revisit the decision (for example the number of secrets passing a threshold, a new requirement like audit trails, the business stage changing, or volume nearing a free-tier ceiling).
-- An exit note: how to switch away from the chosen option.
+- Exit notes: how to switch away from each option.
 - Wrap any adopted vendor behind an interface the owner controls. Lock-in scores assume this.
 - Waits for each option, listed and not scored.
 
@@ -201,7 +201,7 @@ For small choices, skip the full matrix: write the must-haves, declare the envir
 
 ## Worked examples
 
-See `docs/examples/`. They illustrate the method on two small decisions and were scored before the stage, maturity and scaling modifiers were final.
+See `docs/examples/`. They illustrate the method on two small decisions and were scored before the stage, maturity and scaling modifiers were final, and before v1.4.
 
 ## Tuning notes
 

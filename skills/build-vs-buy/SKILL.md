@@ -36,7 +36,7 @@ If any item is missing, stop and ask. Do not guess.
 
 Then draft the **stack summary** (Step 0 item 5). Scan the repo you are in: CLAUDE.md, README, ARCHITECTURE.md, DEVELOPMENT.md, `docs/`, and infrastructure and package manifests (for example Dockerfiles, Helm or Kubernetes manifests, CI config, `package.json`, `pyproject.toml`). Skip `docs/analysis/bvb-*` directories: earlier analyses are not stack documentation. Write what already runs, which deployment and operating models are in use, and which policies or guardrails constrain new tools. If the scan finds too little, ask the owner for a document or path that describes the setup. Do not cache the summary anywhere.
 
-Ask whether this is a core part of the product (Core-ness): it frames build versus adopt and is not scored.
+Ask whether this is a core part of the product (Core-ness): record core or not core, with the reason, as context. It is not scored.
 
 Propose the candidate list. It must include the **build** option. A hosted version and a self-hosted version of the same tool are separate candidates.
 

@@ -1,6 +1,6 @@
 # Worked example 2: a customer notifier (email now, portal later)
 
-> Note (2026-11-28): scored under earlier rules, before matrix v1.4. Scores are not recalculated. Under v1.4 the matrix reports ordering and flags and does not pick a result; the "Result" paragraph records what one owner decided.
+> Note (2026-11-28): scored under earlier rules, before matrix v1.4. Scores are not recalculated. Under v1.4 the matrix reports ordering and flags and does not pick a result; the "Result" paragraph is a historical conclusion, not something the matrix produces now.
 
 Context: a notifier reads ready events from a job queue and emails the customer; it must send late rather than never if a failed job recovers. Declared: email is a must-have now, the portal is a deferred must-have, re-notify is a nice-to-have, at-least-once delivery is acceptable. Environment: production. Stage: pre-revenue (cost modifier minus one). Owner's gut before scoring: build it, keep it small and simple.
 
