@@ -261,5 +261,12 @@ class Readme(unittest.TestCase):
         self.assertGreater(checked, 20)
 
 
+class QuickModeLockInLine(unittest.TestCase):
+    def test_quick_mode_deletes_the_lock_in_assumption(self):
+        root = pathlib.Path(__file__).resolve().parent.parent / "skills" / "build-vs-buy"
+        skill = (root / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("delete the full table and the Lock-in assumption line", skill)
+
+
 if __name__ == "__main__":
     unittest.main()

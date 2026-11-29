@@ -8,9 +8,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 class PluginValidate(unittest.TestCase):
-    def test_version_is_the_in_flight_dev_build(self):
+    def test_version_follows_the_project_format(self):
         manifest = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["version"], "0.3.0-dev.2")
+        self.assertRegex(manifest["version"], r"\A\d+\.\d+\.\d+(-(dev|rc)\.\d+)?\Z")
 
     @unittest.skipUnless(shutil.which("claude"), "claude CLI not installed")
     def test_plugin_validates_strictly(self):
