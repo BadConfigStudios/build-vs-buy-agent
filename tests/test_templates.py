@@ -92,8 +92,15 @@ class FinalTemplate(unittest.TestCase):
         self.assertIn("/60", row)
         self.assertEqual(5 * sum(score.WEIGHTS[k] for k in score.QUICK_FACTORS), 60)
 
+    def test_template_does_not_decide(self):
+        lowered = self.text.lower()
+        for phrase in ("lean build", "lean buy", "prefer the simplest", "judgment call"):
+            self.assertNotIn(phrase, lowered, phrase)
+        self.assertIn("- Core-ness: <core or not core, and why>", self.text)
+        self.assertIn("Lock-in scores assume every option sits behind an interface the owner controls.", self.text)
+
     def test_required_sections(self):
-        for heading in ("## Context", "## Stack summary", "## Scores", "## Ranking",
+        for heading in ("## Context", "## Stack summary", "## Scores", "## Ranking", "## Waits (not scored)",
                         "## Owner overrides", "## Could not verify", "## Revisit conditions",
                         "## Exit notes", "## Tuning suggestions"):
             self.assertIn(heading, self.text)

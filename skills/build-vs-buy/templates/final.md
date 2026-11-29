@@ -18,7 +18,7 @@ This analysis organizes evidence to inform a decision; it does not make one. Lik
 - Must-haves now: <list>
 - Deferred must-haves: <list or none>
 - Nice-to-haves: <list or none>
-- Core-ness: <is this what makes the product distinctive? lean build or adopt>
+- Core-ness: <core or not core, and why>
 
 ## Stack summary
 
@@ -45,8 +45,13 @@ Per-option evidence and reasoning: see `candidates/<name>.md`.
 ## Ranking
 
 - <1. name, pct, band> (options that failed a gate are listed as out, with the gate)
-- Close call: <yes or no>. Top-two gap: <points or n/a>. If yes, this is a judgment call; prefer the simplest option behind an interface the owner controls.
+- Close call: <yes or no>. Top-two gap: <points or n/a>.
 - Tied totals are listed in name order and do not indicate a preference.
+- Lock-in scores assume every option sits behind an interface the owner controls.
+
+## Waits (not scored)
+
+- <option: each wait and its stated duration or "not stated", or "none reported">
 
 ## Owner overrides
 

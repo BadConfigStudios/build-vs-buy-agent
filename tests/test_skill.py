@@ -20,6 +20,10 @@ class SkillFile(unittest.TestCase):
         self.assertIn("name: build-vs-buy", head)
         self.assertRegex(head, r"description: .+")
 
+    def test_step_4_fills_the_waits_section(self):
+        step4 = self.text.split("## Step 4: Write the analysis")[1]
+        self.assertIn("the waits section (each option's waits from its report and its scorer's reasons", step4)
+
     def test_skill_is_the_entry_point(self):
         head = self.text.split("---", 2)[1]
         self.assertIn("argument-hint: <topic> [--quick]", head)
