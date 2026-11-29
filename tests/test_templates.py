@@ -130,6 +130,24 @@ class FinalTemplate(unittest.TestCase):
         self.assertEqual(front.group(1), declared.group(1))
 
 
+class ScalingEvidence(unittest.TestCase):
+    ITEMS = ("daily caps", "or that there is no cap",
+             "plan, configuration or quota change needed to allow 5 times the expected growth",
+             "peak daily volume", '"not published"')
+
+    def test_researcher_section_11_asks_for_the_scaling_facts(self):
+        text = (ROOT / "agents" / "bvb-researcher.md").read_text(encoding="utf-8")
+        section = text.split("11. **Scaling**", 1)[1].split("\n12. ", 1)[0]
+        for item in self.ITEMS:
+            self.assertIn(item, section, item)
+
+    def test_build_report_asks_for_the_same_facts(self):
+        text = (ROOT / "skills" / "build-vs-buy" / "SKILL.md").read_text(encoding="utf-8")
+        paragraph = next(p for p in text.split("\n\n") if p.startswith("For the **build** option"))
+        for item in self.ITEMS:
+            self.assertIn(item, paragraph, item)
+
+
 class ResearcherAgent(unittest.TestCase):
     def setUp(self):
         self.text = (ROOT / "agents" / "bvb-researcher.md").read_text(encoding="utf-8")

@@ -143,12 +143,13 @@ def summarize(runs, mode, environment):
         except ValueError as exc:
             errors.append(f"{label}: score.py rejected the scorer output: {exc}")
     names = sorted({o["name"] for r in scored for o in r["options"]})
-    factors, totals, gates = {}, {}, {}
+    factors, totals, gates, fit_raw = {}, {}, {}, {}
     for name in names:
         present = [o for r in scored for o in r["options"] if o["name"] == name]
         totals[name] = [o["weighted_total"] for o in present]
         factors[name] = {f: [o["factors"][f]["final"] for o in present]
                          for f in present[0]["factors"]}
+        fit_raw[name] = [o["factors"]["fit"]["raw"] for o in present]
         gates[name] = {g: sorted({o["gates"][g] for o in present}) for g in present[0]["gates"]}
     rankings = [tuple(r["ranking"]) for r in scored]
     counts = collections.Counter(rankings)
@@ -159,6 +160,7 @@ def summarize(runs, mode, environment):
         "errors": errors,
         "names": names,
         "factors": factors,
+        "fit_raw": fit_raw,
         "totals": totals,
         "gates": gates,
         "modal_ranking": list(modal[0]),
@@ -213,6 +215,9 @@ def render(label, summary):
         lines += ["", "Factors whose final score varied (min to max):"]
         lines += [f"- {clean(name)}: " + ", ".join(f"{f} {lo}-{hi}" for f, (lo, hi) in v.items())
                   for name, v in varied.items()] or ["- none"]
+        raw_ranges = [(name, _range(v)) for name, v in summary["fit_raw"].items() if len(set(v)) > 1]
+        lines += ["", "Raw Fit (before the floor) that varied (min to max):"]
+        lines += [f"- {clean(name)}: {lo}-{hi}" for name, (lo, hi) in raw_ranges] or ["- none"]
         gate_diff = [f"{clean(name)}: {g} {outs}" for name, gs in summary["gates"].items()
                      for g, outs in gs.items() if len(outs) > 1]
         lines += ["", "Gates whose outcome varied:"] + ([f"- {g}" for g in gate_diff] or ["- none"])
