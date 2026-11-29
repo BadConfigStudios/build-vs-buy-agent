@@ -1,7 +1,7 @@
 ---
 topic: <topic>
 date: <YYYY-MM-DD>
-matrix_version: 1.3
+matrix_version: 1.4
 status: analysis
 mode: <full | quick>
 environment: <production | lower>

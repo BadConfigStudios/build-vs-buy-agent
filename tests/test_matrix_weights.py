@@ -64,9 +64,42 @@ class MatrixWeights(unittest.TestCase):
                 if word not in EXAMPLES_ALLOWED:
                     self.assertNotIn(word, text, f"{path.name}: {word}")
 
-    def test_declares_v1_3_and_stack_summary(self):
-        self.assertIn("Version 1.3", self.text)
+    def test_declares_v1_4_and_stack_summary(self):
+        self.assertIn("Version 1.4", self.text)
         self.assertIn("5. Stack summary", self.text)
+        self.assertIn("- v1.4 (", self.text)
+
+    def test_scoring_conventions(self):
+        section = self.text.split("## Scoring conventions", 1)[1].split("\n## ", 1)[0]
+        for phrase in ("meets the must-haves now", "use the upper end", "upper ends add up",
+                       "gives no figure or fact to score", "8 hands-on hours",
+                       "person or an AI", "Waiting is not work"):
+            self.assertIn(phrase, section, phrase)
+
+    def test_factor_rules(self):
+        for phrase in ("at least 5 times the expected growth",
+                       "final Fit is at least 2",
+                       "the lower base wins",
+                       "stop at the first match",
+                       "Services the owner writes and ships from the existing repo are not new products",
+                       "only when the prerelease status is unstable_beta or alpha",
+                       "host networking included",
+                       "5: exactly 0 dollars",
+                       "assume every option sits behind an interface the owner controls"):
+            self.assertIn(phrase, self.text, phrase)
+
+    def test_matrix_does_not_decide(self):
+        scoring, rest = self.text.split("## Considerations for the decision maker", 1)
+        considerations = rest.split("\n## ", 1)[0]
+        for phrase in ("The winner", "lean buy", "lean build", "prefer the simplest",
+                       "decision memo before choosing", "## Staged decisions"):
+            self.assertNotIn(phrase.lower(), scoring.lower(), phrase)
+        for phrase in ("This analysis is one data point.",
+                       "They don't affect scores, ordering or flags.",
+                       "lean buy", "lean build", "decision memo", "Staged decisions"):
+            self.assertIn(phrase, considerations, phrase)
+        self.assertIn("then by name alphabetically, ignoring case", self.text)
+        self.assertIn("the order is not a recommendation", self.text)
 
 
 if __name__ == "__main__":
