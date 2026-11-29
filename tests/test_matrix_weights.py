@@ -69,6 +69,11 @@ class MatrixWeights(unittest.TestCase):
         self.assertIn("5. Stack summary", self.text)
         self.assertIn("- v1.4 (", self.text)
 
+    def test_examples_are_marked_as_earlier_rules(self):
+        for path in EXAMPLES:
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("Note (2026-11-28): scored under earlier rules, before matrix v1.4", text, path.name)
+
     def test_scoring_conventions(self):
         section = self.text.split("## Scoring conventions", 1)[1].split("\n## ", 1)[0]
         for phrase in ("meets the must-haves now", "use the upper end", "upper ends add up",
