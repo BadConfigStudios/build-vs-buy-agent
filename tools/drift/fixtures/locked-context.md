@@ -1,7 +1,7 @@
 ---
 topic: email notifier
 date: 2026-11-26
-matrix_version: 1.3
+matrix_version: 1.4
 mode: full
 environment: production
 business_stage: pre-revenue

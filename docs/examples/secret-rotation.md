@@ -1,6 +1,8 @@
 # Worked example 1: secret rotation, HashiCorp Vault versus a rotation script
 
-Context: a handful of API keys rotated every 90 days. Must-haves: store a few secrets, rotate on a schedule, deliver to the right workloads. Core-ness: not core to the product, so lean adopt unless the build is trivial. (Scored before the stage, maturity, and scaling modifiers existed; with a pre-revenue stage, cost drops one point for any paid option and the result does not change.)
+> Note (2026-11-28): scored under earlier rules, before matrix v1.4. Scores are not recalculated. Under v1.4 the matrix reports ordering and flags and does not pick a result; the "Result" paragraph is a historical conclusion, not something the matrix produces now.
+
+Context: a handful of API keys rotated every 90 days. Must-haves: store a few secrets, rotate on a schedule, deliver to the right workloads. Core-ness: not core to the product. (Scored before the stage, maturity, and scaling modifiers existed; with a pre-revenue stage, cost drops one point for any paid option and the result does not change.)
 
 Vault (self-hosted):
 - Fit 5, times 2 is 10.

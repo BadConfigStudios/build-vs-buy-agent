@@ -1,3 +1,4 @@
+import json
 import pathlib
 import shutil
 import subprocess
@@ -7,6 +8,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 class PluginValidate(unittest.TestCase):
+    def test_version_follows_the_project_format(self):
+        manifest = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        self.assertRegex(manifest["version"], r"\A\d+\.\d+\.\d+(-(dev|rc)\.\d+)?\Z")
+
     @unittest.skipUnless(shutil.which("claude"), "claude CLI not installed")
     def test_plugin_validates_strictly(self):
         proc = subprocess.run(["claude", "plugin", "validate", "--strict", str(ROOT)],

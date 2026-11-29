@@ -117,6 +117,23 @@ class Summarize(unittest.TestCase):
         self.assertEqual(s["pairwise_agreement"], 1.0)
         self.assertAlmostEqual(s["cost_total"], 0.3)
 
+    def test_raw_fit_spread_hidden_by_the_floor_is_reported(self):
+        low = entry("Beta", fit=2)
+        low["factors"]["fit"]["modifiers"] = [{"label": "scaling", "delta": -1},
+                                             {"label": "deferred must-have", "delta": -1}]
+        runs = self.run_sets([[entry("Alpha"), entry("Beta", fit=2)], [entry("Alpha"), low]])
+        s = analyze.summarize(runs, "full", "production")
+        self.assertEqual(analyze.varying_factors(s), {})
+        text = analyze.render("x", s)
+        self.assertIn("Factors whose final score varied (min to max):\n- none", text)
+        self.assertIn("Raw Fit (before the floor) that varied (min to max):\n- Beta: 0-2", text)
+        self.assertIn("| 0 |", analyze.render_comparison({"x": s}))
+
+    def test_steady_raw_fit_is_reported_as_none(self):
+        opts = [entry("Alpha"), entry("Beta")]
+        s = analyze.summarize(self.run_sets([opts, opts]), "full", "production")
+        self.assertIn("Raw Fit (before the floor) that varied (min to max):\n- none", analyze.render("x", s))
+
     def test_factor_spread_and_rank_flip_are_reported(self):
         runs = self.run_sets([
             [entry("Alpha", fit=5), entry("Beta", fit=2)],
@@ -217,7 +234,7 @@ class Cli(unittest.TestCase):
         locked = root / "locked.md"
         locked.write_text(LOCKED, encoding="utf-8")
         for i in (1, 2):
-            write_run(root / "set-a", i, {"all.out.json": out_json([entry("Alpha"), entry("Beta", fit=1)])})
+            write_run(root / "set-a", i, {"all.out.json": out_json([entry("Alpha"), entry("Beta", fit=2)])})
         proc = subprocess.run([sys.executable, str(ROOT / "tools" / "drift" / "analyze.py"),
                                "scores", "--locked", str(locked), str(root / "set-a")],
                               capture_output=True, text=True)
@@ -357,7 +374,7 @@ class FollowUps(unittest.TestCase):
 
     def test_option_names_and_errors_are_cleaned_in_the_report(self):
         bad = "Al|pha\x1b"
-        low = entry("Beta", fit=1)
+        low = entry("Beta", fit=2)
         gated = entry(bad, fit=5)
         gated["must_haves_met"] = False
         s = self.summary([[entry(bad), low], [gated, low]])

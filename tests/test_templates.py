@@ -92,8 +92,15 @@ class FinalTemplate(unittest.TestCase):
         self.assertIn("/60", row)
         self.assertEqual(5 * sum(score.WEIGHTS[k] for k in score.QUICK_FACTORS), 60)
 
+    def test_template_does_not_decide(self):
+        lowered = self.text.lower()
+        for phrase in ("lean build", "lean buy", "prefer the simplest", "judgment call"):
+            self.assertNotIn(phrase, lowered, phrase)
+        self.assertIn("- Core-ness: <core or not core, and why>", self.text)
+        self.assertIn("Lock-in scores assume every option sits behind an interface the owner controls.", self.text)
+
     def test_required_sections(self):
-        for heading in ("## Context", "## Stack summary", "## Scores", "## Ranking",
+        for heading in ("## Context", "## Stack summary", "## Scores", "## Ranking", "## Waits (not scored)",
                         "## Owner overrides", "## Could not verify", "## Revisit conditions",
                         "## Exit notes", "## Tuning suggestions"):
             self.assertIn(heading, self.text)
@@ -123,6 +130,24 @@ class FinalTemplate(unittest.TestCase):
         self.assertEqual(front.group(1), declared.group(1))
 
 
+class ScalingEvidence(unittest.TestCase):
+    ITEMS = ("daily caps", "or that there is no cap",
+             "plan, configuration or quota change needed to allow 5 times the expected growth",
+             "peak daily volume", '"not published"')
+
+    def test_researcher_section_11_asks_for_the_scaling_facts(self):
+        text = (ROOT / "agents" / "bvb-researcher.md").read_text(encoding="utf-8")
+        section = text.split("11. **Scaling**", 1)[1].split("\n12. ", 1)[0]
+        for item in self.ITEMS:
+            self.assertIn(item, section, item)
+
+    def test_build_report_asks_for_the_same_facts(self):
+        text = (ROOT / "skills" / "build-vs-buy" / "SKILL.md").read_text(encoding="utf-8")
+        paragraph = next(p for p in text.split("\n\n") if p.startswith("For the **build** option"))
+        for item in self.ITEMS:
+            self.assertIn(item, paragraph, item)
+
+
 class ResearcherAgent(unittest.TestCase):
     def setUp(self):
         self.text = (ROOT / "agents" / "bvb-researcher.md").read_text(encoding="utf-8")
@@ -132,6 +157,13 @@ class ResearcherAgent(unittest.TestCase):
         self.assertIn("name: bvb-researcher", head)
         self.assertIn("tools: WebSearch, WebFetch, Read, Grep, Glob", head)
         self.assertNotRegex(head, r"\b(Write|Edit|Bash)\b")
+
+    def test_asks_for_hands_on_now_only_estimates_and_waits(self):
+        for phrase in ("hands-on time for the setup that meets the must-haves now",
+                       "whether a person or an AI does the work",
+                       "any extra for deferred items separately",
+                       "list waits separately with their stated duration"):
+            self.assertIn(phrase, self.text, phrase)
 
     def test_forbids_scoring(self):
         self.assertIn("Do not score, rank, recommend, or judge. A separate scorer agent does the scoring.", self.text)
