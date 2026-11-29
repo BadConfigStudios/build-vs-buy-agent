@@ -133,6 +133,13 @@ class ResearcherAgent(unittest.TestCase):
         self.assertIn("tools: WebSearch, WebFetch, Read, Grep, Glob", head)
         self.assertNotRegex(head, r"\b(Write|Edit|Bash)\b")
 
+    def test_asks_for_hands_on_now_only_estimates_and_waits(self):
+        for phrase in ("hands-on time for the setup that meets the must-haves now",
+                       "whether a person or an AI does the work",
+                       "any extra for deferred items separately",
+                       "list waits separately with their stated duration"):
+            self.assertIn(phrase, self.text, phrase)
+
     def test_forbids_scoring(self):
         self.assertIn("Do not score, rank, recommend, or judge. A separate scorer agent does the scoring.", self.text)
         self.assertIn("Never scores", self.text.split("---", 2)[1])

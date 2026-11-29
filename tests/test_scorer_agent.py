@@ -164,6 +164,16 @@ class ScorerAgent(unittest.TestCase):
     def test_restricts_reads_to_prompt_files(self):
         self.assertIn("Read only the files named in the prompt", self.body)
 
+    def test_estimates_follow_the_matrix_conventions(self):
+        self.assertNotIn("If a fact is unverified, use the most conservative", self.body)
+        for phrase in ("An unverified estimate that gives a figure is scored on that figure",
+                       "only when the report gives no figure or fact to score",
+                       "\"Scoring conventions\""):
+            self.assertIn(phrase, self.body, phrase)
+
+    def test_only_arithmetic_is_adding_separate_estimates(self):
+        self.assertIn("do not do any arithmetic, except adding separate estimates", self.body)
+
     def test_researcher_prerelease_enum_matches(self):
         text = RESEARCHER.read_text(encoding="utf-8")
         for value in score.PRERELEASE:
