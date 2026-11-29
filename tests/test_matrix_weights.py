@@ -78,7 +78,10 @@ class MatrixWeights(unittest.TestCase):
         section = self.text.split("## Scoring conventions", 1)[1].split("\n## ", 1)[0]
         for phrase in ("meets the must-haves now", "use the upper end", "upper ends add up",
                        "gives no figure or fact to score", "8 hands-on hours",
-                       "person or an AI", "Waiting is not work"):
+                       "Person and AI time are treated the same", "Waiting is not work",
+                       "switch time under Lock-in count hands-on work only",
+                       "A scorer does only this arithmetic", "percentage of features used",
+                       "a yearly price to monthly"):
             self.assertIn(phrase, section, phrase)
 
     def test_factor_rules(self):
@@ -92,6 +95,21 @@ class MatrixWeights(unittest.TestCase):
                        "5: exactly 0 dollars",
                        "assume every option sits behind an interface the owner controls"):
             self.assertIn(phrase, self.text, phrase)
+
+    def test_review_decisions(self):
+        for phrase in ("one or more must-haves need a small configuration workaround",
+                       "one or more must-haves need a plugin, or exactly one needs custom work",
+                       "the lowest score wins",
+                       "A plugin is an existing add-on the owner installs",
+                       "an interface the owner controls does not remove it",
+                       "a new component the owner must run that connects to the existing setup",
+                       "A hosted service the owner does not run does not",
+                       "meeting the must-haves now requires any of these from the new product",
+                       "Optional dashboards and features do not count",
+                       "state held in a new product",
+                       "Adding data to a database that already runs does not trigger it"):
+            self.assertIn(phrase, self.text, phrase)
+        self.assertNotIn("softened", self.text)
 
     def test_matrix_does_not_decide(self):
         scoring, rest = self.text.split("## Considerations for the decision maker", 1)

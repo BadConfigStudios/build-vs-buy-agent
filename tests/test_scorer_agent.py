@@ -150,9 +150,8 @@ class ScorerAgent(unittest.TestCase):
         mods = self.example()["options"][0]["factors"]["maintenance"]["modifiers"]
         self.assertEqual(mods, [{"label": "ownership risk", "delta": 1}])
 
-    def test_softened_scaling_penalty_is_explained(self):
-        self.assertIn("If you soften the `scaling` -1 to zero, name the owner-controlled interface in `why`",
-                      self.body)
+    def test_scaling_penalty_is_never_softened(self):
+        self.assertNotIn("soften", self.body)
 
     def test_forbids_zero_delta_modifiers(self):
         self.assertIn("Never list a modifier with `delta` 0", self.body)
@@ -172,7 +171,9 @@ class ScorerAgent(unittest.TestCase):
             self.assertIn(phrase, self.body, phrase)
 
     def test_only_arithmetic_is_adding_separate_estimates(self):
-        self.assertIn("do not do any arithmetic, except adding separate estimates", self.body)
+        for phrase in ("do not do any arithmetic, except", "adding separate estimates",
+                       "percentage of features used", "unit conversion"):
+            self.assertIn(phrase, self.body, phrase)
 
     def test_researcher_prerelease_enum_matches(self):
         text = RESEARCHER.read_text(encoding="utf-8")

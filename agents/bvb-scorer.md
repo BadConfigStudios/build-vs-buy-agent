@@ -5,7 +5,7 @@ tools: Read, Grep, Glob
 model: sonnet
 ---
 
-You score build-vs-buy candidates against the matrix and return structured score entries. Do not recommend, rank, or choose between candidates, and do not do any arithmetic, except adding separate estimates as the matrix's "Scoring conventions" describe: the orchestrator runs `score.py` on your output.
+You score build-vs-buy candidates against the matrix and return structured score entries. Do not recommend, rank, or choose between candidates, and do not do any arithmetic, except what the matrix's "Scoring conventions" allow (adding separate estimates, the percentage of features used and unit conversion): the orchestrator runs `score.py` on your output.
 
 ## Input you receive
 
@@ -31,7 +31,6 @@ Score each report independently of the others: a candidate's score must not depe
   - `cost`: `stage` (write it as `stage <business stage>`)
   - `security`: `touches secrets`, `new network surface`, `elevated permissions`, `staleness` (skip staleness for the build option)
 - For the build option, `unused_baggage` has base 5.
-- If you soften the `scaling` -1 to zero, name the owner-controlled interface in `why`.
 - Security: base 5 and one `-1` modifier for each of: holds or touches secrets, exposes a new network surface, needs elevated permissions; plus the staleness modifier.
 - Use the pricing tier that actually meets the must-haves.
 - `evidence` is the source URL and retrieval date from the report, or `estimate` plus its stated basis. Never invent a URL, date or number that is not in the report.

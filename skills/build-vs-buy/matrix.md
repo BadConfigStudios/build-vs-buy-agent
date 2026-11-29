@@ -25,11 +25,12 @@ These apply to every factor.
 - Scope: every factor except Unused baggage scores the setup that meets the must-haves now. Deferred must-haves count only through the deferred modifier on Fit.
 - An estimate with a number is scored on that number. Being unverified sets the status, not the score.
 - For a range, use the upper end. A value on a cutoff takes the better score.
-- When a report gives separate figures for parts of the work for the must-haves now, their upper ends add up. Do not add alternative approaches, parts already inside a total, deferred work or waits. This is the only arithmetic a scorer does.
+- When a report gives separate figures for parts of the work for the must-haves now, their upper ends add up. Do not add alternative approaches, parts already inside a total, deferred work or waits.
+- A scorer does only this arithmetic: adding separate estimates as above, calculating the percentage of features used, and converting a figure to the unit a factor uses (such as hours to days, or a yearly price to monthly). score.py does the rest.
 - Use the most conservative defensible score only when the report gives no figure or fact to score.
 - Unpriced extras and unchecked prerequisites do not move a band. Name them in the reason.
 - A day is a working day of 8 hands-on hours, and 5 working days are a week. This applies to Install effort, Time to value and switch time under Lock-in.
-- Hands-on time: Install effort and Time to value count hands-on work only, whether a person or an AI does it. The two are treated as one, and a figure is not adjusted for who does the work. Waiting is not work, for example DNS or route propagation, compute starting up, a vendor's account or access approval, or sender reputation warm-up. Hands-on work needed because of a wait still counts. Name each wait the report gives in the reason. The final record lists waits for the reviewer without changing any score.
+- Hands-on time: Install effort, Time to value and switch time under Lock-in count hands-on work only. Person and AI time are treated the same, and a figure is not adjusted for who does the work. Waiting is not work, for example DNS or route propagation, compute starting up, a vendor's account or access approval, or sender reputation warm-up. Hands-on work needed because of a wait still counts. Name each wait the report gives in the reason. The final record lists waits for the reviewer without changing any score.
 
 ## Step 1: Hard gates (pass or fail)
 
@@ -45,10 +46,12 @@ Higher is always better for the owner (easier, cheaper, safer, lighter). Scores 
 
 ### Fit
 - 5: every must-have is met out of the box.
-- 4: every must-have is met, but one needs a small configuration workaround.
-- 3: one must-have needs a plugin or custom glue code.
+- 4: one or more must-haves need a small configuration workaround.
+- 3: one or more must-haves need a plugin, or exactly one needs custom work.
 - 2: two or more must-haves need custom work.
 - 1: a must-have cannot be done.
+- When more than one of these applies, the lowest score wins.
+- A plugin is an existing add-on the owner installs. It is not custom work.
 - Count each must-have separately, as the locked context splits them.
 - Custom work is code the owner must write to supply a capability that nothing off the shelf provides in that design. The build option is held to the same test.
 - Calling a product's API or SDK, and standard setup such as DNS records or account approval, are neither custom work nor a workaround. A workaround is configuration that gets around something the product does not do directly.
@@ -57,7 +60,7 @@ Higher is always better for the owner (easier, cheaper, safer, lighter). Scores 
 - Scaling modifier (plus or minus one), judged against the expected growth declared in Step 0:
   - Plus one if the report shows that every limit on the scored plan, daily caps included, allows at least 5 times the expected growth with no later plan change, configuration change or quota request, or shows there is no cap.
   - Zero if the option holds the growth but headroom is under 5 times, needs a change or request, is not published, or the report names another limit on growth.
-  - Minus one if the owner would outgrow it and have to migrate. A minus one can be softened to zero if the option sits behind an interface the owner controls, so that outgrowing it is a cheap swap. State the interface explicitly if relying on this.
+  - Minus one if the owner would outgrow it and have to migrate. It always applies then: an interface the owner controls does not remove it.
   - One-time setup needed to launch is not a later change. The multiple of 5 is a starting value, expect to tune.
 - Floor: when every must-have now can be done, final Fit is at least 2. Record every modifier that applies; the floor is applied to the final score, not to base plus modifiers.
 
@@ -78,13 +81,13 @@ Higher is always better for the owner (easier, cheaper, safer, lighter). Scores 
 - 5: no change to the existing setup, only deploy it.
 - 4: one config entry or policy exception.
 - 3: code or an adapter in one existing service, plus any config, secret, DNS or table additions it needs.
-- 2: code changes in two or more existing services, or a new component that must be run and connected to them.
+- 2: code changes in two or more existing services, or a new component the owner must run that connects to the existing setup. A service the owner writes and deploys separately counts as a new component. A hosted service the owner does not run does not.
 - 1: forces a change to how something existing works (auth model, deployment flow).
 - When two conditions apply, the lower base wins.
 - Automatic minus one if it needs credentials or network access that breaks an existing policy or guardrail named in the stack summary.
 - Alignment modifier (plus or minus one): judge only what the new product brings. The owner's own app code reusing something in the stack does not count. Check in this order and stop at the first match:
   1. Plus one if the option reuses a product the owner already runs and adds no other new component.
-  2. Minus one if the new product keeps settings in its own dashboard or API instead of the repo, or has its own query language or operator login system. An API key kept in the stack's secret store does not trigger this by itself.
+  2. Minus one if meeting the must-haves now requires any of these from the new product: a setting whose main copy lives in the product rather than the repo, the product's own query language, or a login system for the people operating it (a vendor account they must sign in to counts). Optional dashboards and features do not count. An API key kept in the stack's secret store does not trigger this by itself.
   3. Plus one if every new component is configured and deployed the way the stack already does it.
   4. Zero if none of these.
 - When an option reuses a running product and also adds a new component, checks 2 to 4 judge the new component.
@@ -109,7 +112,7 @@ Higher is always better for the owner (easier, cheaper, safer, lighter). Scores 
 - A hosted service counts as one new product. Parts shipped as one product count as one.
 - A separate required product, such as a database or proxy, counts unless the stack summary says one is already running. Optional parts do not count.
 - Services the owner writes and ships from the existing repo are not new products.
-- Modifier (plus or minus one): plus one if the dependency is stateless and easy to swap out (no new product holds state, vendor-held state included, and each can be swapped in up to 1 day), minus one if the owner must back up its state or keep it highly available. State held by a vendor does not trigger the minus one.
+- Modifier (plus or minus one): plus one if the dependency is stateless and easy to swap out (no new product holds state, vendor-held state included, and each can be swapped in up to 1 day), minus one if the owner must back up or keep highly available state held in a new product. Adding data to a database that already runs does not trigger it, and neither does state held by a vendor.
 
 ### Lock-in and exit cost
 - Score the switch time. For this factor, assume every option sits behind an interface the owner controls, because an adopted vendor must be wrapped in one. The final record states this assumption.
@@ -215,4 +218,5 @@ See `docs/examples/`. They illustrate the method on two small decisions and were
   - Integration: bases describe what changes, not how long it takes; alignment judges only the new product, in a fixed order.
   - Dependencies: counts third-party products, not the owner's own services; the stateful minus one covers only state the owner must back up or keep highly available.
   - Maturity, elevated permissions and paid-cents cost are made explicit.
+  - From the branch review (2026-11-29): Fit bases cover every mix; scaling minus one always applies, even with an owner-controlled interface; switch time excludes waits; the allowed arithmetic is listed; Integration and Dependencies wording on new components, required product features and new state is tightened.
   - Neutrality: ordering is percentage then name; no winner; core-ness is context; advice moved to Considerations for the decision maker.

@@ -24,6 +24,14 @@ class SkillFile(unittest.TestCase):
         step4 = self.text.split("## Step 4: Write the analysis")[1]
         self.assertIn("the waits section (each option's waits from its report and its scorer's reasons", step4)
 
+    def test_build_report_uses_the_researcher_estimate_rules(self):
+        researcher = (SKILL.parents[2] / "agents" / "bvb-researcher.md").read_text(encoding="utf-8")
+        for phrase in ("hands-on time for the setup that meets the must-haves now, whether a person or an AI does the work",
+                       "any extra for deferred items separately",
+                       'list waits separately with their stated duration, or "not stated"'):
+            self.assertIn(phrase, self.text, phrase)
+            self.assertIn(phrase, researcher, phrase)
+
     def test_skill_is_the_entry_point(self):
         head = self.text.split("---", 2)[1]
         self.assertIn("argument-hint: <topic> [--quick]", head)
