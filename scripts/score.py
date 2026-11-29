@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic math for the build-vs-buy matrix (matrix.md v1.3).
+"""Deterministic math for the build-vs-buy matrix (matrix.md v1.4).
 
 Usage: score.py [input.json]   (reads stdin when no path is given)
 Writes JSON to stdout. Exits 2 with a message on stderr for invalid input.
@@ -24,6 +24,7 @@ ENVIRONMENTS = ("production", "lower")
 PRERELEASE = ("none", "stable_beta", "unstable_beta", "alpha")
 BLOCKED_IN_PRODUCTION = ("unstable_beta", "alpha")
 CLOSE_CALL_POINTS = 10.0
+FIT_FLOOR = 2
 
 
 def _clamp(value):
@@ -92,6 +93,8 @@ def _score_option(option, environment, names, max_total):
     security_raw = None
     for factor in names:
         base, delta, raw, final = _score_factor(name, factor, factors_in[factor])
+        if factor == "fit" and option["must_haves_met"]:
+            final = max(FIT_FLOOR, final)
         weighted = final * WEIGHTS[factor]
         total += weighted
         factors_out[factor] = {
@@ -144,7 +147,7 @@ def evaluate(data):
 
     results = [_score_option(o, environment, names, max_total) for o in options]
     passed = sorted((r for r in results if r["passed"]),
-                    key=lambda r: (-r["weighted_total"], r["name"]))
+                    key=lambda r: (-r["weighted_total"], r["name"].casefold(), r["name"]))
     gap = None
     close = False
     if len(passed) >= 2:

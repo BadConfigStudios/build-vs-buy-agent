@@ -311,5 +311,44 @@ class CliInvalidShape(unittest.TestCase):
         self.assertIn("score.py:", proc.stderr)
 
 
+class FitFloor(unittest.TestCase):
+    def fit(self, base, mods, met=True, mode="full"):
+        keys = FULL if mode == "full" else list(score.QUICK_FACTORS)
+        opt = option("A", {k: base if k == "fit" else 3 for k in keys},
+                     {"fit": mods}, must_haves_met=met)
+        return by_name(run([opt], mode=mode), "A")
+
+    def test_one_negative_modifier_stops_at_two(self):
+        fit = self.fit(2, [("deferred must-have", -1)])["factors"]["fit"]
+        self.assertEqual((fit["raw"], fit["final"], fit["weighted"]), (1, 2, 4))
+
+    def test_two_negative_modifiers_stop_at_two(self):
+        fit = self.fit(3, [("deferred must-have", -1), ("scaling", -1)])["factors"]["fit"]
+        self.assertEqual((fit["raw"], fit["final"]), (1, 2))
+
+    def test_no_floor_when_a_must_have_cannot_be_done(self):
+        result = self.fit(1, [], met=False)
+        self.assertEqual(result["factors"]["fit"]["final"], 1)
+        self.assertEqual(result["gates"]["must_haves"], "fail")
+
+    def test_floor_applies_in_quick_mode(self):
+        self.assertEqual(self.fit(2, [("deferred must-have", -1)], mode="quick")["factors"]["fit"]["final"], 2)
+
+    def test_floor_is_only_for_fit(self):
+        opt = option("A", uniform(3, maintenance=2), {"maintenance": [("ownership risk", -1)]})
+        self.assertEqual(by_name(run([opt]), "A")["factors"]["maintenance"]["final"], 1)
+
+
+class Ordering(unittest.TestCase):
+    def test_equal_totals_order_by_name_ignoring_case(self):
+        names = ["Zeta", "useSend", "Resend", "alpha"]
+        result = run([option(n, uniform(3)) for n in names])
+        self.assertEqual(result["ranking"], ["alpha", "Resend", "useSend", "Zeta"])
+
+    def test_higher_total_comes_before_name(self):
+        result = run([option("alpha", uniform(3)), option("Zeta", uniform(4))])
+        self.assertEqual(result["ranking"], ["Zeta", "alpha"])
+
+
 if __name__ == "__main__":
     unittest.main()
