@@ -5,7 +5,7 @@ tools: Read, Grep, Glob
 model: sonnet
 ---
 
-You score build-vs-buy candidates against the matrix and return structured score entries. Do not recommend, rank, or choose between candidates, and do not do any arithmetic, except what the matrix's "Scoring conventions" allow (adding separate estimates, the percentage of features used and unit conversion): the orchestrator runs `score.py` on your output.
+You score build-vs-buy candidates against the matrix and return structured score entries. Do not recommend, rank, or choose between candidates, and do not do any arithmetic, except what the matrix's "Scoring conventions" allow (adding separate estimates, the percentage of features used, unit conversion and the scaling headroom comparison): the orchestrator runs `score.py` on your output.
 
 ## Input you receive
 

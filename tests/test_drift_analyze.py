@@ -217,7 +217,7 @@ class Cli(unittest.TestCase):
         locked = root / "locked.md"
         locked.write_text(LOCKED, encoding="utf-8")
         for i in (1, 2):
-            write_run(root / "set-a", i, {"all.out.json": out_json([entry("Alpha"), entry("Beta", fit=1)])})
+            write_run(root / "set-a", i, {"all.out.json": out_json([entry("Alpha"), entry("Beta", fit=2)])})
         proc = subprocess.run([sys.executable, str(ROOT / "tools" / "drift" / "analyze.py"),
                                "scores", "--locked", str(locked), str(root / "set-a")],
                               capture_output=True, text=True)
@@ -357,7 +357,7 @@ class FollowUps(unittest.TestCase):
 
     def test_option_names_and_errors_are_cleaned_in_the_report(self):
         bad = "Al|pha\x1b"
-        low = entry("Beta", fit=1)
+        low = entry("Beta", fit=2)
         gated = entry(bad, fit=5)
         gated["must_haves_met"] = False
         s = self.summary([[entry(bad), low], [gated, low]])

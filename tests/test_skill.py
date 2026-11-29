@@ -268,5 +268,13 @@ class QuickModeLockInLine(unittest.TestCase):
         self.assertIn("delete the full table and the Lock-in assumption line", skill)
 
 
+class FitBaseOverride(unittest.TestCase):
+    def test_override_keeps_must_haves_met_consistent(self):
+        root = pathlib.Path(__file__).resolve().parent.parent / "skills" / "build-vs-buy"
+        skill = (root / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("lowers the `fit` base to 1 also sets `must_haves_met` to false", skill)
+        self.assertIn("raises it from 1 sets it to true", skill)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -331,6 +331,11 @@ class FitFloor(unittest.TestCase):
         self.assertEqual(result["factors"]["fit"]["final"], 1)
         self.assertEqual(result["gates"]["must_haves"], "fail")
 
+    def test_base_one_with_must_haves_met_is_rejected(self):
+        for mode in ("full", "quick"):
+            with self.assertRaisesRegex(ValueError, "fit base 1 .* must_haves_met"):
+                self.fit(1, [], mode=mode)
+
     def test_floor_applies_in_quick_mode(self):
         self.assertEqual(self.fit(2, [("deferred must-have", -1)], mode="quick")["factors"]["fit"]["final"], 2)
 

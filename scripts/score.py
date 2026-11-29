@@ -93,6 +93,8 @@ def _score_option(option, environment, names, max_total):
     security_raw = None
     for factor in names:
         base, delta, raw, final = _score_factor(name, factor, factors_in[factor])
+        if factor == "fit" and base == 1 and option["must_haves_met"]:
+            raise ValueError(f"{name}: fit base 1 means a must-have cannot be done, so must_haves_met must be false")
         if factor == "fit" and option["must_haves_met"]:
             final = max(FIT_FLOOR, final)
         weighted = final * WEIGHTS[factor]

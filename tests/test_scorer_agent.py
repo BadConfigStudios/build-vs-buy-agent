@@ -172,7 +172,8 @@ class ScorerAgent(unittest.TestCase):
 
     def test_only_arithmetic_is_adding_separate_estimates(self):
         for phrase in ("do not do any arithmetic, except", "adding separate estimates",
-                       "percentage of features used", "unit conversion"):
+                       "percentage of features used", "unit conversion",
+                       "scaling headroom comparison"):
             self.assertIn(phrase, self.body, phrase)
 
     def test_researcher_prerelease_enum_matches(self):

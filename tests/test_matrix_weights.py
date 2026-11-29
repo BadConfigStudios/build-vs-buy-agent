@@ -76,7 +76,7 @@ class MatrixWeights(unittest.TestCase):
 
     def test_scoring_conventions(self):
         section = self.text.split("## Scoring conventions", 1)[1].split("\n## ", 1)[0]
-        for phrase in ("meets the must-haves now", "use the upper end", "upper ends add up",
+        for phrase in ("meets the must-haves now", "use the end that gives the lower score", "upper ends add up",
                        "gives no figure or fact to score", "8 hands-on hours",
                        "Person and AI time are treated the same", "Waiting is not work",
                        "switch time under Lock-in count hands-on work only",
@@ -110,6 +110,16 @@ class MatrixWeights(unittest.TestCase):
                        "Adding data to a database that already runs does not trigger it"):
             self.assertIn(phrase, self.text, phrase)
         self.assertNotIn("softened", self.text)
+
+    def test_pr_review_decisions(self):
+        for phrase in ("comparing each limit with 5 times the expected growth",
+                       "divide the expected monthly volume by 30",
+                       "unless the report gives a peak daily volume",
+                       "config changes only, with no code: any number of config entries or policy exceptions",
+                       "This check never applies to the build option",
+                       "the option adds at least one new component and every new component"):
+            self.assertIn(phrase, self.text, phrase)
+        self.assertNotIn("use the upper end", self.text)
 
     def test_matrix_does_not_decide(self):
         scoring, rest = self.text.split("## Considerations for the decision maker", 1)

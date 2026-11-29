@@ -24,9 +24,9 @@ These apply to every factor.
 
 - Scope: every factor except Unused baggage scores the setup that meets the must-haves now. Deferred must-haves count only through the deferred modifier on Fit.
 - An estimate with a number is scored on that number. Being unverified sets the status, not the score.
-- For a range, use the upper end. A value on a cutoff takes the better score.
+- For a range, use the end that gives the lower score. A value on a cutoff takes the better score.
 - When a report gives separate figures for parts of the work for the must-haves now, their upper ends add up. Do not add alternative approaches, parts already inside a total, deferred work or waits.
-- A scorer does only this arithmetic: adding separate estimates as above, calculating the percentage of features used, and converting a figure to the unit a factor uses (such as hours to days, or a yearly price to monthly). score.py does the rest.
+- A scorer does only this arithmetic: adding separate estimates as above, calculating the percentage of features used, converting a figure to the unit a factor uses (such as hours to days, or a yearly price to monthly), and comparing each limit with 5 times the expected growth for the scaling modifier on Fit. To compare with a daily cap, divide the expected monthly volume by 30, unless the report gives a peak daily volume for the expected growth, which is used instead. score.py does the rest.
 - Use the most conservative defensible score only when the report gives no figure or fact to score.
 - Unpriced extras and unchecked prerequisites do not move a band. Name them in the reason.
 - A day is a working day of 8 hands-on hours, and 5 working days are a week. This applies to Install effort, Time to value and switch time under Lock-in.
@@ -79,16 +79,16 @@ Higher is always better for the owner (easier, cheaper, safer, lighter). Scores 
 ### Integration effort
 - An existing service is something deployable that the stack summary lists as running. Time is not part of this factor.
 - 5: no change to the existing setup, only deploy it.
-- 4: one config entry or policy exception.
+- 4: config changes only, with no code: any number of config entries or policy exceptions. Secrets, DNS records and tables count as config entries.
 - 3: code or an adapter in one existing service, plus any config, secret, DNS or table additions it needs.
 - 2: code changes in two or more existing services, or a new component the owner must run that connects to the existing setup. A service the owner writes and deploys separately counts as a new component. A hosted service the owner does not run does not.
 - 1: forces a change to how something existing works (auth model, deployment flow).
 - When two conditions apply, the lower base wins.
 - Automatic minus one if it needs credentials or network access that breaks an existing policy or guardrail named in the stack summary.
 - Alignment modifier (plus or minus one): judge only what the new product brings. The owner's own app code reusing something in the stack does not count. Check in this order and stop at the first match:
-  1. Plus one if the option reuses a product the owner already runs and adds no other new component.
+  1. Plus one if the option reuses a product the owner already runs and adds no other new component. This check never applies to the build option.
   2. Minus one if meeting the must-haves now requires any of these from the new product: a setting whose main copy lives in the product rather than the repo, the product's own query language, or a login system for the people operating it (a vendor account they must sign in to counts). Optional dashboards and features do not count. An API key kept in the stack's secret store does not trigger this by itself.
-  3. Plus one if every new component is configured and deployed the way the stack already does it.
+  3. Plus one if the option adds at least one new component and every new component is configured and deployed the way the stack already does it.
   4. Zero if none of these.
 - When an option reuses a running product and also adds a new component, checks 2 to 4 judge the new component.
 
@@ -219,4 +219,5 @@ See `docs/examples/`. They illustrate the method on two small decisions and were
   - Dependencies: counts third-party products, not the owner's own services; the stateful minus one covers only state the owner must back up or keep highly available.
   - Maturity, elevated permissions and paid-cents cost are made explicit.
   - From the branch review (2026-11-29): Fit bases cover every mix; scaling minus one always applies, even with an owner-controlled interface; switch time excludes waits; the allowed arithmetic is listed; Integration and Dependencies wording on new components, required product features and new state is tightened.
+  - From the PR review (2026-11-29): a range takes the end that gives the lower score; the scaling headroom comparison is allowed arithmetic; score.py rejects Fit base 1 when every must-have now can be done; Integration base 4 covers any number of config-only changes; the alignment plus one needs a new component or, never for the build option, a reused product.
   - Neutrality: ordering is percentage then name; no winner; core-ness is context; advice moved to Considerations for the decision maker.
