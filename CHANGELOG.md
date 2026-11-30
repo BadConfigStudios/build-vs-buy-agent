@@ -5,8 +5,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Matrix v1.4 (#40). No weight changed. It adds scoring conventions that apply to every factor: scores cover the setup that meets the must-haves now; rules for estimates, ranges, sums and unknowns; and install effort, time to value and switch time count hands-on work only, by a person or an AI.
+- A "Waits (not scored)" section in the final record, and a stated assumption that Lock-in scores assume every option sits behind an interface the owner controls. Quick mode omits the Lock-in line.
+- The drift report also lists raw Fit, before the floor, where it varied.
+- A drift rerun report for matrix v1.4 (`docs/drift/2026-11-29-rerun.md`).
+
+### Changed
+- Matrix v1.4 clarifies or changes the rules for Fit, Install effort, Integration effort, Maintenance effort, Dependency count, Lock-in, Monetary cost, Time to value and elevated permissions, so scores can differ from those under v1.3. The two worked examples were not rescored and are marked as using earlier rules.
+- When every must-have now can be done, `score.py` gives Fit a final score of at least 2.
+- `score.py` orders options with equal totals by name, ignoring case.
+- The matrix and report no longer give advice on which option to choose. There is no winner, core-ness is recorded as context, and the advice is in an optional "Considerations for the decision maker" section.
+- The researcher, and the orchestrator's build report, give hands-on estimates, list deferred work and waits separately, and report more scaling facts.
+- The scorer may do only the arithmetic that the matrix allows, and no longer softens the scaling penalty.
+- An owner override that moves the Fit base to or from 1 also updates `must_haves_met`.
+
 ### Fixed
 - The drift harness gives each `claude` call empty stdin instead of the stdin of `run.sh` (#77).
+- `score.py` rejects a Fit base of 1 for an option marked as meeting every must-have.
+
+### Known limitations
+- In the matrix v1.4 drift rerun (one fixture, 5 runs per set, build option names merged), the only final-score variation was Postal's install effort and time to value. The researcher report gives two time estimates, and scorers disagree on whether they add together.
+- The drift analyzer splits one option into several rows when scorers name it differently (#89).
+- The drift rerun used frozen researcher reports, so it did not test the researcher changes. It also did not test the skill changes before checkpoint 1.
 
 ## [0.2.0] - 2026-11-28
 
