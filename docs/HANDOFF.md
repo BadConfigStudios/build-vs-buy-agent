@@ -1,45 +1,41 @@
-# Handoff — 0.2.0 released
+# Handoff — MVP 3 — 0.3.0 (0.3.0-dev.2)
 
 **Read `~/.claude/CLAUDE.md` in full before anything else.**
 
 ## Just merged
-PR #76: release 0.2.0 (version and CHANGELOG date) — https://github.com/BadConfigStudios/build-vs-buy-agent/pull/76
+- PR #86: matrix v1.4 (merge `501463b`) — https://github.com/BadConfigStudios/build-vs-buy-agent/pull/86
+- PR #88: drift rerun report, `docs/drift/2026-11-29-rerun.md` (merge `beddd23`) — https://github.com/BadConfigStudios/build-vs-buy-agent/pull/88
+- PR #90: refactor pass for MVP 3 (merge `1f77c91`) — https://github.com/BadConfigStudios/build-vs-buy-agent/pull/90
 
-`v0.2.0` is tagged on `9b24d35`. 259 tests and 30 subtests passed on that commit. No live skill run was done on `0.2.0`. #54 and the MVP 2 milestone are closed, and the 0.2.0 feature freeze ended with the release.
+286 tests and 30 subtests passed on `1f77c91`. Nothing from MVP 3 is tagged.
 
 ## Current milestone
-None started. The next one is MVP 3 — 0.3.0 — https://github.com/BadConfigStudios/build-vs-buy-agent/milestone/9
-
-The owner initiates each MVP. Ask before kickoff, and read `~/.claude/docs/mvp-versioning.md` first.
+MVP 3 — 0.3.0 — https://github.com/BadConfigStudios/build-vs-buy-agent/milestone/9
 
 ## Next task
-Issue #40: feat: matrix calibration driven by drift data — https://github.com/BadConfigStudios/build-vs-buy-agent/issues/40
-
-Also on the milestone:
-- #77: `run.sh` does not redirect stdin — https://github.com/BadConfigStudios/build-vs-buy-agent/issues/77
-- #66: some scorer replies include extra Agent tool text (moved from MVP 2) — https://github.com/BadConfigStudios/build-vs-buy-agent/issues/66
-
-The order of #77 relative to #40 is not decided. #40 includes a drift harness rerun.
+Not decided. Ask the owner. Open on the milestone:
+- #40: matrix calibration driven by drift data. It stays open. — https://github.com/BadConfigStudios/build-vs-buy-agent/issues/40
+- #89: `analyze.py` splits one option into several rows when scorers name it differently — https://github.com/BadConfigStudios/build-vs-buy-agent/issues/89
 
 ## Carry-over context
 
+### Rerun result
+With build option names merged (#89), one final-score split remains: Postal `install` (2-3) and `time_to_value` (3-4). Scorers disagree on whether the report's two time estimates add together. The report names two possible fixes, neither tested.
+
+### Deferred, no milestone
+#85 and #87 (review follow-ups). #89 is also deferred.
+
+### Refactor pass for MVP 3
+- Covered: the changes since `v0.2.0` in `score.py`, `analyze.py`, `run.sh` and the tests (#90).
+- Not changed: prompt files (matrix, skill, agents, templates), because checking a wording change needs a token-spending run. The scorer agent repeats the matrix's list of allowed arithmetic.
+- Left as is: some tests in `test_matrix_weights.py` are named after review rounds, and an inline sample in `test_drift_analyze.py` says matrix 1.3.
+
 ### Owner rules
 - Tags only with owner approval, including any pre-release tag.
-- Ask before spending tokens.
+- Ask before spending tokens, including drift and skill runs.
 - Never merge without owner approval at the time. Stop at every PR boundary.
 
-### Still open or untested from 0.2.0
-- The tie rule's effect on ranking agreement figures is not measured.
-- Not tested: the retry after a failed `mkdir`; extra permission prompts in normal use.
-- Not tested live:
-  - a skill run with the new report wording
-  - retries, colliding slugs, abandoned runs, `report_instructions_ignored`, the build-only `unused_baggage` rule
-  - the absolute run-directory path fix (#58) across a full run through `final.md`
-  - the researcher read limit against a hostile file or page, and the scorer's leading-dash path rule (#59)
-  - the post-review runner fixes (#61)
-- The limits of the MVP 2 refactor pass are recorded on #54.
-
 ### Gotchas
+- A global hook blocks any command with `git push` followed later by `main`. Run each push as its own command, naming only the feature branch.
+- Raw rerun outputs are in `drift-runs/0.3.0-dev.2/` (ignored by git, local only).
 - The Mac idle-sleeps on battery, which stalls live runs. `caffeinate -i` prevents it.
-- A global hook blocks any command with `git push` followed later by `main` (for example, chained with `gh pr create --base main`). Run the push as its own command.
-- Drift run outputs are in `drift-runs/<version>/` (ignored by git, local only).
