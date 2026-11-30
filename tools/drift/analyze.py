@@ -7,7 +7,10 @@ Usage:
 
 A run set is a directory of run-*/ subdirectories. In `scores` mode each run
 directory holds *.out.json files (the JSON printed by `claude -p
---output-format json`). In `context` mode each run directory holds a
+--output-format json`), and each option is reported under the locked-context
+candidate that its name matches: the candidate name, ignoring case and extra
+spaces, alone or followed by " (" or ":". A run with any other name is not
+scored. In `context` mode each run directory holds a
 locked-context.md.
 """
 import collections
@@ -62,6 +65,33 @@ def parse_locked_context(text):
         elif in_candidates and line.startswith("- "):
             candidates.append(TYPE_TAG.sub("", line[2:].strip()).strip())
     return {"meta": meta, "candidates": candidates}
+
+
+def match_candidate(name, candidates):
+    """Return the candidate that an option name refers to, or None. The longest match wins."""
+    written = _normalize(name)
+    matched = [c for c in candidates
+               if written == _normalize(c)
+               or written.startswith((_normalize(c) + " (", _normalize(c) + ":"))]
+    return max(matched, key=lambda c: len(_normalize(c)), default=None)
+
+
+def rename_options(options, candidates):
+    """Return (options renamed to their candidates, names that match no candidate).
+
+    An option without a text name is passed through for score.py to reject.
+    """
+    renamed, unmatched = [], []
+    for option in options:
+        name = option.get("name") if isinstance(option, dict) else None
+        if isinstance(name, str) and name.strip():
+            candidate = match_candidate(name, candidates)
+            if candidate is None:
+                unmatched.append(name)
+            else:
+                option = {**option, "name": candidate}
+        renamed.append(option)
+    return renamed, unmatched
 
 
 def extract_options(result_text):
@@ -130,16 +160,22 @@ def _has_tie(result):
     return len(set(totals)) < len(totals)
 
 
-def summarize(runs, mode, environment):
+def summarize(runs, mode, environment, candidates=None):
     errors, scored = [], []
     for i, run in enumerate(runs, 1):
         label = run.get("name", f"run-{i}")
         errors += [f"{label}: {e}" for e in run["errors"]]
         if run["errors"] or not run["options"]:
             continue
+        options = run["options"]
+        if candidates is not None:
+            options, unmatched = rename_options(options, candidates)
+            if unmatched:
+                errors += [f"{label}: option name matches no candidate: {n!r}" for n in unmatched]
+                continue
         try:
             scored.append(score.evaluate({"mode": mode, "environment": environment,
-                                          "options": run["options"]}))
+                                          "options": options}))
         except ValueError as exc:
             errors.append(f"{label}: score.py rejected the scorer output: {exc}")
     names = sorted({o["name"] for r in scored for o in r["options"]})
@@ -327,11 +363,15 @@ def main(argv):
         return 2
     if locked is not None:
         try:
-            meta = parse_locked_context(pathlib.Path(locked).read_text(encoding="utf-8"))["meta"]
-            mode, environment = meta["mode"], meta["environment"]
+            parsed = parse_locked_context(pathlib.Path(locked).read_text(encoding="utf-8"))
+            mode, environment = parsed["meta"]["mode"], parsed["meta"]["environment"]
         except (OSError, ValueError, KeyError) as exc:
             print(f"analyze.py: cannot read mode and environment from the locked-context file: {exc}",
                   file=sys.stderr)
+            return 2
+        candidates = parsed["candidates"]
+        if not candidates:
+            print("analyze.py: the locked-context file lists no candidates", file=sys.stderr)
             return 2
     problem = check_set_dirs(set_dirs)
     if problem:
@@ -344,7 +384,7 @@ def main(argv):
     summaries = {}
     for label, set_dir in zip(set_labels(set_dirs), set_dirs):
         runs = [load_run(d) for d in run_dirs(set_dir)]
-        summaries[label] = summarize(runs, mode, environment)
+        summaries[label] = summarize(runs, mode, environment, candidates)
     for label, s in summaries.items():
         sys.stdout.write(render(label, s) + "\n")
     if len(summaries) > 1:

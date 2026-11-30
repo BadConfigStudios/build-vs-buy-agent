@@ -226,6 +226,55 @@ class TemplateStaysParseable(unittest.TestCase):
         self.assertEqual(parsed["candidates"], ["<name>"])
 
 
+class OptionNames(unittest.TestCase):
+    CANDIDATES = ["Alpha", "Beta", "Build"]
+
+    def summary(self, per_run_options, candidates=None):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        for i, options in enumerate(per_run_options, 1):
+            write_run(tmp.name, i, {"all.out.json": out_json(options)})
+        runs = [analyze.load_run(d) for d in analyze.run_dirs(tmp.name)]
+        return analyze.summarize(runs, "full", "production", candidates or self.CANDIDATES)
+
+    def test_name_variants_become_one_row_under_the_candidate_name(self):
+        variants = ["Build", "Build (build)", "Build: outbox, worker and mail server",
+                    "  bUILD   (self-hosted)"]
+        s = self.summary([[entry("Alpha (hosted)", fit=5), entry(v)] for v in variants])
+        self.assertEqual(s["errors"], [])
+        self.assertEqual(s["names"], ["Alpha", "Build"])
+        self.assertEqual(len(s["totals"]["Build"]), 4)
+        self.assertEqual(s["modal_ranking"], ["Alpha", "Build"])
+        self.assertEqual(s["modal_share"], 4)
+
+    def test_the_longest_matching_candidate_wins(self):
+        s = self.summary([[entry("Mail (EU) (hosted)"), entry("mail: relay")]],
+                         ["Mail", "Mail (EU)"])
+        self.assertEqual(s["errors"], [])
+        self.assertEqual(s["names"], ["Mail", "Mail (EU)"])
+
+    def test_an_unmatched_name_rejects_the_run_and_is_named(self):
+        good = [entry("Alpha"), entry("Build")]
+        for bad in ("Builder", "Build - self-run", "Build outbox", "Gamma"):
+            s = self.summary([good, [entry("Alpha"), entry(bad)]])
+            self.assertEqual((s["runs_total"], s["runs_scored"]), (2, 1), bad)
+            self.assertEqual(s["errors"], [f"run-2: option name matches no candidate: {bad!r}"])
+            self.assertEqual(s["names"], ["Alpha", "Build"])
+
+    def test_two_options_for_one_candidate_reject_the_run(self):
+        s = self.summary([[entry("Build"), entry("Build (build)")]])
+        self.assertEqual(s["runs_scored"], 0)
+        self.assertIn("option names must be unique", s["errors"][0])
+
+    def test_a_malformed_option_is_still_rejected_by_score(self):
+        nameless = entry("Alpha")
+        del nameless["name"]
+        for bad in (nameless, "Alpha"):
+            s = self.summary([[bad]])
+            self.assertEqual(s["runs_scored"], 0)
+            self.assertIn("score.py rejected the scorer output", s["errors"][0])
+
+
 class Cli(unittest.TestCase):
     def test_scores_command_prints_report(self):
         tmp = tempfile.TemporaryDirectory()
@@ -240,6 +289,26 @@ class Cli(unittest.TestCase):
                               capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("## set-a", proc.stdout)
+
+    def test_scores_command_matches_names_to_the_locked_candidates(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = pathlib.Path(tmp.name)
+        locked = root / "locked.md"
+        locked.write_text(LOCKED, encoding="utf-8")
+        for i, name in enumerate(("Build", "Build: a worker"), 1):
+            write_run(root / "set-a", i, {"all.out.json": out_json([entry(name)])})
+        args = [sys.executable, str(ROOT / "tools" / "drift" / "analyze.py"),
+                "scores", "--locked", str(locked), str(root / "set-a")]
+        proc = subprocess.run(args, capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("- same ranking as the most common one: 2/2", proc.stdout)
+        self.assertNotIn("a worker", proc.stdout)
+
+        locked.write_text(LOCKED.split("## Candidates")[0], encoding="utf-8")
+        proc = subprocess.run(args, capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("no candidates", proc.stderr)
 
     def test_bad_usage_exits_2(self):
         proc = subprocess.run([sys.executable, str(ROOT / "tools" / "drift" / "analyze.py")],
