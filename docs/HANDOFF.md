@@ -15,7 +15,7 @@ MVP 3 — 0.3.0 — https://github.com/BadConfigStudios/build-vs-buy-agent/miles
 ## Next task
 Not decided. Ask the owner. Open on the milestone:
 - #40: matrix calibration driven by drift data. It stays open. — https://github.com/BadConfigStudios/build-vs-buy-agent/issues/40
-- #89: `analyze.py` splits one option into several rows when scorers name it differently — https://github.com/BadConfigStudios/build-vs-buy-agent/issues/89
+- #89 (a deferred follow-up): `analyze.py` splits one option into several rows when scorers name it differently — https://github.com/BadConfigStudios/build-vs-buy-agent/issues/89
 
 ## Carry-over context
 
@@ -23,7 +23,7 @@ Not decided. Ask the owner. Open on the milestone:
 With build option names merged (#89), one final-score split remains: Postal `install` (2-3) and `time_to_value` (3-4). Scorers disagree on whether the report's two time estimates add together. The report names two possible fixes, neither tested.
 
 ### Deferred, no milestone
-#85 and #87 (review follow-ups). #89 is also deferred.
+#85 and #87 (review follow-ups).
 
 ### Refactor pass for MVP 3
 - Covered: the changes since `v0.2.0` in `score.py`, `analyze.py`, `run.sh` and the tests (#90).
