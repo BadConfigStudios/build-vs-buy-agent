@@ -22,6 +22,8 @@ RECOMMENDATION_PHRASES = (
     "go with", "we suggest", "i suggest", "the right choice", "clear choice",
 )
 MATRIX = ROOT / "skills" / "build-vs-buy" / "matrix.md"
+SKILL = ROOT / "skills" / "build-vs-buy" / "SKILL.md"
+RESEARCHER = ROOT / "agents" / "bvb-researcher.md"
 HEADER = "| Factor | Base | Modifiers | Final | Why (matrix condition met) | Evidence (source, retrieved) | Status |"
 
 
@@ -136,13 +138,13 @@ class ScalingEvidence(unittest.TestCase):
              "peak daily volume", '"not published"')
 
     def test_researcher_section_11_asks_for_the_scaling_facts(self):
-        text = (ROOT / "agents" / "bvb-researcher.md").read_text(encoding="utf-8")
+        text = RESEARCHER.read_text(encoding="utf-8")
         section = text.split("11. **Scaling**", 1)[1].split("\n12. ", 1)[0]
         for item in self.ITEMS:
             self.assertIn(item, section, item)
 
     def test_build_report_asks_for_the_same_facts(self):
-        text = (ROOT / "skills" / "build-vs-buy" / "SKILL.md").read_text(encoding="utf-8")
+        text = SKILL.read_text(encoding="utf-8")
         paragraph = next(p for p in text.split("\n\n") if p.startswith("For the **build** option"))
         for item in self.ITEMS:
             self.assertIn(item, paragraph, item)
@@ -150,20 +152,13 @@ class ScalingEvidence(unittest.TestCase):
 
 class ResearcherAgent(unittest.TestCase):
     def setUp(self):
-        self.text = (ROOT / "agents" / "bvb-researcher.md").read_text(encoding="utf-8")
+        self.text = RESEARCHER.read_text(encoding="utf-8")
 
     def test_frontmatter_is_read_only(self):
         head = self.text.split("---", 2)[1]
         self.assertIn("name: bvb-researcher", head)
         self.assertIn("tools: WebSearch, WebFetch, Read, Grep, Glob", head)
         self.assertNotRegex(head, r"\b(Write|Edit|Bash)\b")
-
-    def test_asks_for_hands_on_now_only_estimates_and_waits(self):
-        for phrase in ("hands-on time for the setup that meets the must-haves now",
-                       "whether a person or an AI does the work",
-                       "any extra for deferred items separately",
-                       "list waits separately with their stated duration"):
-            self.assertIn(phrase, self.text, phrase)
 
     def test_forbids_scoring(self):
         self.assertIn("Do not score, rank, recommend, or judge. A separate scorer agent does the scoring.", self.text)

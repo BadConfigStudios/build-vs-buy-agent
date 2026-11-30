@@ -178,10 +178,15 @@ def _range(values):
     return (min(values), max(values))
 
 
+def _varied_ranges(series):
+    """Return {key: (min, max)} for the value lists that are not constant."""
+    return {key: _range(v) for key, v in series.items() if len(set(v)) > 1}
+
+
 def varying_factors(summary):
     out = {}
     for name, per_factor in summary["factors"].items():
-        varied = {f: _range(v) for f, v in per_factor.items() if len(set(v)) > 1}
+        varied = _varied_ranges(per_factor)
         if varied:
             out[name] = varied
     return out
@@ -215,9 +220,9 @@ def render(label, summary):
         lines += ["", "Factors whose final score varied (min to max):"]
         lines += [f"- {clean(name)}: " + ", ".join(f"{f} {lo}-{hi}" for f, (lo, hi) in v.items())
                   for name, v in varied.items()] or ["- none"]
-        raw_ranges = [(name, _range(v)) for name, v in summary["fit_raw"].items() if len(set(v)) > 1]
         lines += ["", "Raw Fit (before the floor) that varied (min to max):"]
-        lines += [f"- {clean(name)}: {lo}-{hi}" for name, (lo, hi) in raw_ranges] or ["- none"]
+        lines += [f"- {clean(name)}: {lo}-{hi}"
+                  for name, (lo, hi) in _varied_ranges(summary["fit_raw"]).items()] or ["- none"]
         gate_diff = [f"{clean(name)}: {g} {outs}" for name, gs in summary["gates"].items()
                      for g, outs in gs.items() if len(outs) > 1]
         lines += ["", "Gates whose outcome varied:"] + ([f"- {g}" for g in gate_diff] or ["- none"])

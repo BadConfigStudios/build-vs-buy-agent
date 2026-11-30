@@ -9,6 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import score  # noqa: E402
 SKILL = ROOT / "skills" / "build-vs-buy" / "SKILL.md"
+RESEARCHER = ROOT / "agents" / "bvb-researcher.md"
 
 
 class SkillFile(unittest.TestCase):
@@ -25,12 +26,19 @@ class SkillFile(unittest.TestCase):
         self.assertIn("the waits section (each option's waits from its report and its scorer's reasons", step4)
 
     def test_build_report_uses_the_researcher_estimate_rules(self):
-        researcher = (SKILL.parents[2] / "agents" / "bvb-researcher.md").read_text(encoding="utf-8")
+        researcher = RESEARCHER.read_text(encoding="utf-8")
         for phrase in ("hands-on time for the setup that meets the must-haves now, whether a person or an AI does the work",
                        "any extra for deferred items separately",
                        'list waits separately with their stated duration, or "not stated"'):
             self.assertIn(phrase, self.text, phrase)
             self.assertIn(phrase, researcher, phrase)
+
+    def test_quick_mode_deletes_the_lock_in_assumption(self):
+        self.assertIn("delete the full table and the Lock-in assumption line", self.text)
+
+    def test_override_keeps_must_haves_met_consistent(self):
+        self.assertIn("lowers the `fit` base to 1 also sets `must_haves_met` to false", self.text)
+        self.assertIn("raises it from 1 sets it to true", self.text)
 
     def test_skill_is_the_entry_point(self):
         head = self.text.split("---", 2)[1]
@@ -259,21 +267,6 @@ class Readme(unittest.TestCase):
             self.assertNotRegex(text, r"/Users/\w+", str(path))
             self.assertNotRegex(text, r"[\w.]+@gmail\.com", str(path))
         self.assertGreater(checked, 20)
-
-
-class QuickModeLockInLine(unittest.TestCase):
-    def test_quick_mode_deletes_the_lock_in_assumption(self):
-        root = pathlib.Path(__file__).resolve().parent.parent / "skills" / "build-vs-buy"
-        skill = (root / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("delete the full table and the Lock-in assumption line", skill)
-
-
-class FitBaseOverride(unittest.TestCase):
-    def test_override_keeps_must_haves_met_consistent(self):
-        root = pathlib.Path(__file__).resolve().parent.parent / "skills" / "build-vs-buy"
-        skill = (root / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("lowers the `fit` base to 1 also sets `must_haves_met` to false", skill)
-        self.assertIn("raises it from 1 sets it to true", skill)
 
 
 if __name__ == "__main__":
